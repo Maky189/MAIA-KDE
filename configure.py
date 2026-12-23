@@ -117,6 +117,30 @@ def protect_hyprland(backups):
         put(flags, text + "--password-store=gnome-libsecret\n", backups)
 
 
+def brave_web_apps(backups, wrapper=Path("/usr/bin/brave")):
+    # That flag is read by the brave wrapper script. Installed web apps start the
+    # binary directly unless CHROME_WRAPPER names the wrapper, as Brave's own
+    # packages set it, so a web app opened first in Plasma would skip the flag.
+    if not wrapper.is_file():
+        return
+    put(CONFIG / "environment.d/brave-wrapper.conf",
+        f"# Brave writes this into the web apps it installs, so they get brave-flags.conf.\n"
+        f"CHROME_WRAPPER={wrapper}\n", backups)
+    # Brave also copies its shortcuts to the desktop folder, which was the home
+    # folder before ~/Desktop existed. Links point at the menu entries above.
+    desktop = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True).stdout.strip()
+    folders = {HOME / ".local/share/applications", HOME / "Desktop", HOME, Path(desktop or HOME)}
+    for entry in sorted(e for folder in folders for e in folder.glob("brave-*.desktop")):
+        if entry.is_symlink() or not entry.is_file():
+            continue
+        text = entry.read_text()
+        fixed = re.sub(r"^Exec=/opt/brave-bin/brave(?=\s|$)", f"Exec={wrapper}", text, flags=re.MULTILINE)
+        if fixed != text:
+            mode = entry.stat().st_mode & 0o777  # Plasma trusts desktop icons by their run bit.
+            put(entry, fixed, backups)
+            entry.chmod(mode)
+
+
 def retire_wallpaper_helper(backups):
     # Each desktop keeps its own wallpaper and lock screen picture. An earlier
     # version copied Noctalia's into Plasma at every login, replacing Plasma's own.
@@ -214,6 +238,7 @@ def configure(backups):
     retire_old_plasma(backups)
     plasma_defaults(backups)
     protect_hyprland(backups)
+    brave_web_apps(backups)
     retire_wallpaper_helper(backups)
     solid_kitty(backups)
     scope_launchers(backups)

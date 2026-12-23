@@ -102,6 +102,29 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(kitty.read_text().count("globinclude desktop-${XDG_CURRENT_DESKTOP}.conf"), 1)
         self.assertTrue(kitty.read_text().startswith("background_opacity 0.78\n"))
 
+    def test_brave_web_apps_get_the_keyring_flag(self):
+        if not Path("/usr/bin/brave").is_file():
+            self.skipTest("brave-bin is not installed")
+        app = self.write(".local/share/applications/brave-abc-Default.desktop",
+                         "[Desktop Entry]\nExec=/opt/brave-bin/brave --profile-directory=Default --app-id=abc\n"
+                         "\n[Desktop Action New]\nExec=/opt/brave-bin/brave --app-id=abc \"--x=1\"\n")
+        other = self.write(".local/share/applications/brave-browser-beta.desktop",
+                           "[Desktop Entry]\nExec=/opt/brave-bin/brave-beta %U\n")
+        icon = self.write("Desktop/brave-def-Default.desktop", "[Desktop Entry]\nExec=/opt/brave-bin/brave --app-id=def\n")
+        icon.chmod(0o755)
+        (self.home / "Desktop/brave-abc-Default.desktop").symlink_to(app)
+        self.configure()
+        self.assertEqual(icon.read_text(), "[Desktop Entry]\nExec=/usr/bin/brave --app-id=def\n")
+        self.assertEqual(icon.stat().st_mode & 0o777, 0o755)
+        self.assertTrue((self.home / "Desktop/brave-abc-Default.desktop").is_symlink())
+        self.assertEqual(app.read_text().count("Exec=/usr/bin/brave --"), 2)
+        self.assertNotIn("/opt/brave-bin/brave ", app.read_text())
+        self.assertIn("Exec=/opt/brave-bin/brave-beta %U", other.read_text())
+        self.assertIn("CHROME_WRAPPER=/usr/bin/brave\n", (self.config / "environment.d/brave-wrapper.conf").read_text())
+        before = app.read_text()
+        self.configure()
+        self.assertEqual(app.read_text(), before)
+
     def test_moves_back_from_first_version(self):
         self.first_version()
         startup = self.write(".config/hypr/config/autostart.lua",
