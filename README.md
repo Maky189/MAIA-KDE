@@ -48,7 +48,7 @@ Plasma registers session markers such as `KDE_FULL_SESSION` and its `kdedefaults
 
 ### Check the switch or go back
 
-Run `printenv XDG_CURRENT_DESKTOP XDG_CONFIG_HOME` in each desktop. Expect `KDE` in Plasma and `Hyprland` in Hyprland, with `XDG_CONFIG_HOME` unset or `~/.config` in both. Open Brave in each and check that you stay signed in. Try a file dialog and screen sharing too. If the Samsung TV shows lines at its preferred resolution, set it to 1920×1080 at 59.94 Hz in Plasma's Display Configuration. KWin keeps its own output settings.
+Run `printenv XDG_CURRENT_DESKTOP XDG_CONFIG_HOME` in each desktop. Expect `KDE` in Plasma and `Hyprland` in Hyprland, with `XDG_CONFIG_HOME` unset or `~/.config` in both. Open Brave in each and check that you stay signed in. Try a file dialog and screen sharing too. Plasma keeps its own display settings, separate from Hyprland's monitor rules, so set the resolution of an external screen in Plasma's Display Configuration too.
 
 If Plasma fails to start, select **Hyprland (uwsm-managed)** at the greeter. You can keep using it with KDE installed. The setup backs up changed files and original service links under `~/.maia-backup/<timestamp>/`.
 
