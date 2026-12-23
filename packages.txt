@@ -1,0 +1,31 @@
+# Plasma Wayland. Keep greetd and the existing Noctalia greeter.
+plasma-desktop
+plasma-workspace
+kwin
+kscreen
+kscreenlocker
+systemsettings
+kinfocenter
+plasma-systemmonitor
+plasma-disks
+kdeplasma-addons
+plasma-integration
+breeze
+breeze-gtk
+
+# Session services and laptop controls
+polkit-kde-agent
+xdg-desktop-portal-kde
+powerdevil
+plasma-nm
+plasma-pa
+bluedevil
+kwalletmanager
+
+# Native desktop tools
+dolphin
+kio-extras
+konsole
+kate
+ark
+spectacle
