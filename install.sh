@@ -31,6 +31,11 @@ pkglist() { grep -vE '^\s*(#|$)' "$1"; }
 [ "$(id -u)" -ne 0 ] || die "Run this as your normal user, not root (it asks for sudo when needed)."
 command -v pacman >/dev/null || die "MAIA-KDE needs Arch Linux or an Arch based distro."
 [ -d "$HOME/.config/hypr" ] || warn "No Hyprland config found. MAIA-KDE is made to sit next to MAIA (github.com/Maky189/MAIA)."
+# Brave and other Chromium apps delete the website sign-ins they cannot decrypt when
+# they start with the keyring locked. MAIA makes signing in unlock it.
+if [ -f /etc/pam.d/greetd ] && ! grep -q pam_gnome_keyring /etc/pam.d/greetd; then
+  warn "Signing in does not unlock GNOME Keyring. Run MAIA's install.sh, or add pam_gnome_keyring to /etc/pam.d/greetd."
+fi
 
 if [ "$CONFIGURE_ONLY" = 0 ]; then
   mapfile -t packages < <(pkglist "$REPO/packages.txt")
