@@ -1,0 +1,3 @@
+# Plasma only: read under the shared dconf database, so a value set there still wins.
+[org/gnome/desktop/wm/preferences]
+button-layout='appmenu:minimize,maximize,close'

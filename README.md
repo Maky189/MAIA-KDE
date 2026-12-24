@@ -33,6 +33,7 @@ Both desktops use the same `~/.config`, so every app keeps one set of settings a
 | Default apps | `mimeapps.list` | `kde-mimeapps.list` first: Dolphin for folders, Kate for text and Brave for web links, then `mimeapps.list` |
 | Keyring | GNOME Keyring | GNOME Keyring too. KWallet is turned off |
 | GTK theme | Noctalia's GTK files and gsettings | Read only. Plasma's GTK sync module is turned off |
+| Window buttons in GTK apps and Brave | Close only, GNOME's default | Minimize, maximize and close, from a read-only dconf layer (`~/.config/maia-kde/`) that only Plasma reads, under the shared database. Hyprland's UWSM env drops it |
 | Screen sharing and file dialogs | Hyprland and GTK portals | KDE portal |
 | Laptop helpers | Existing enabled `battery-guard` and `pad-desktop` follow the Hyprland session | PowerDevil handles power management |
 

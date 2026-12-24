@@ -77,7 +77,16 @@ class DesktopTest(unittest.TestCase):
         self.assertFalse(self.old.exists())
         hook = (self.config / "plasma-workspace/env/00-maia.sh").read_text()
         self.assertNotIn("XDG_CONFIG_HOME", hook)
-        self.assertNotIn("DCONF_PROFILE", hook)
+        # Plasma's window buttons come from a read-only layer under the shared dconf database.
+        self.assertIn('export DCONF_PROFILE="$HOME/.config/maia-kde/dconf-profile"', hook)
+        profile = self.config / "maia-kde/dconf-profile"
+        self.assertTrue(profile.read_text().startswith("user-db:user\n"))
+        layout = ["gsettings", "get", "org.gnome.desktop.wm.preferences", "button-layout"]
+        theme = ["gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"]
+        self.assertEqual(self.run_command(*layout).strip(), "'appmenu:close'")
+        self.assertEqual(self.run_command(*layout, DCONF_PROFILE=str(profile)).strip(),
+                         "'appmenu:minimize,maximize,close'")
+        self.assertEqual(self.run_command(*theme, DCONF_PROFILE=str(profile)), self.run_command(*theme))
         entries = list((self.config / "autostart").glob("*.desktop"))
         entries.append(self.home / ".local/share/applications/maia-launcher-grid.desktop")
         self.run_command("desktop-file-validate", *entries)

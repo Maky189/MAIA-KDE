@@ -141,6 +141,25 @@ def brave_web_apps(backups, wrapper=Path("/usr/bin/brave")):
             entry.chmod(mode)
 
 
+def window_buttons(backups):
+    # Stock Plasma copies KWin's buttons into GNOME's button-layout through its GTK
+    # sync module, which stays off because it would rewrite Hyprland's GTK theme.
+    # A read-only dconf layer that only Plasma reads restores minimize and maximize.
+    if not shutil.which("dconf"):
+        return
+    folder = CONFIG / "maia-kde"
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copy(FILES / "dconf/plasma-defaults", tmp)
+        built = Path(tmp) / "plasma.db"
+        subprocess.run(["dconf", "compile", str(built), tmp], check=True)
+        db = folder / "plasma.db"
+        if not db.is_file() or db.read_bytes() != built.read_bytes():
+            shutil.copy(built, db)
+    # The shared user database comes first: it is where changes go, and it wins.
+    put(folder / "dconf-profile", f"user-db:user\nfile-db:{folder / 'plasma.db'}\n", backups)
+
+
 def retire_wallpaper_helper(backups):
     # Each desktop keeps its own wallpaper and lock screen picture. An earlier
     # version copied Noctalia's into Plasma at every login, replacing Plasma's own.
@@ -239,6 +258,7 @@ def configure(backups):
     plasma_defaults(backups)
     protect_hyprland(backups)
     brave_web_apps(backups)
+    window_buttons(backups)
     retire_wallpaper_helper(backups)
     solid_kitty(backups)
     scope_launchers(backups)
